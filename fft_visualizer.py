@@ -99,16 +99,23 @@ class FFTVisualizer:
             return np.sin(2 * np.pi * 10 * self.t)
     
     def compute_fft(self, signal):
-        """Compute FFT and return frequencies and magnitudes"""
-        # Compute FFT
-        fft_values = scipy.fft.fft(signal)
-        fft_freq = scipy.fft.fftfreq(self.N, 1/self.fs)
-        
-        # Take only positive frequencies
-        positive_freq_idx = fft_freq > 0
-        fft_magnitude = np.abs(fft_values) * 2 / self.N  # Normalize
-        
-        return fft_freq[positive_freq_idx], fft_magnitude[positive_freq_idx]
+        """Compute the single-sided FFT amplitude spectrum."""
+
+        n = len(signal)
+
+        # Compute non-negative frequency bins
+        freq = scipy.fft.rfftfreq(n, d=1 / self.fs)
+
+        # Compute FFT for real-valued signals
+        magnitude = np.abs(scipy.fft.rfft(signal)) / n
+
+        # Normalize the single-sided amplitude spectrum
+        if n % 2 == 0:
+            magnitude[1:-1] *= 2
+        else:
+            magnitude[1:] *= 2
+
+        return freq, magnitude
     
     def find_max_frequency(self, freq, magnitude):
         """Find the frequency with maximum magnitude"""
